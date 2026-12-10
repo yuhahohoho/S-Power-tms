@@ -1,0 +1,73 @@
+name: Sync CleanSYS TMS API and Deploy GitHub Pages
+
+on:
+  schedule:
+    # 매시 05분, 35분 자동 수집 (UTC 기준 5,35분 = KST 매시 05분, 35분)
+    - cron: "5,35 * * * *"
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-tms-sync"
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch real-time CleanSYS TMS API (data.go.kr 15074658)
+        env:
+          TMS_API_KEY: ${{ secrets.TMS_API_KEY }}
+          TMS_AREA_NM: "경기"
+          TMS_FACT_MANAGE_NM: "에스파워"
+          # 배출구 코드가 확인되면 아래 주석을 해제해 특정 배출구만 고정 가능 (예: "1,2")
+          # TMS_STACK_CODES: "1,2"
+          TMS_NOX_THRESHOLD: "0.5"
+          TMS_CO_THRESHOLD: "1.0"
+        run: python scripts/fetch_tms_api.py
+
+      - name: Build verified forecast.json from real API history
+        run: python scripts/build_data.py
+
+      - name: Commit accumulated API history back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tms_raw_history.json data/forecast.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(tms): update CleanSYS API history and forecast [skip ci]"
+            git push
+          else
+            echo "No data changes to commit."
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
