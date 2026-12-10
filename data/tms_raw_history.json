@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "api_endpoint": "https://apis.data.go.kr/B552584/cleansys/rltmMesureResult",
+    "area_nm": "경기",
+    "fact_manage_nm": "에스파워",
+    "last_fetch_at": null,
+    "last_status": "API 키 설정 대기 (GitHub Secrets에 TMS_API_KEY 등록 필요)",
+    "detected_stacks": []
+  },
+  "records": []
+}
