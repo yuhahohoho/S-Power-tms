@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-10 10:33 KST",
+    "generated_at": "2026-12-10 10:36 KST",
     "base_date": "2026-12-10(목)",
     "period": "2026.12.11(금) ~ 12.17(목)",
     "history_period": "2026.11.27(금) ~ 12.10(목)",
     "estimation_basis": "추정 근거: 최근 2주(11/27~12/10) 중 CleanSYS API로 수집 완료된 동일 요일 2기 환산 가동시간의 산술평균 적용 (현재 완료 표본 0일, 미수집 요일은 임의 추정 없이 공란 처리 · 일 예상열량 = 산술평균 가동시간 × 300 Gcal/h, 가동률 = 일 예상열량 ÷ 7,200 Gcal × 100)",
     "api_endpoint": "https://apis.data.go.kr/B552584/cleansys/rltmMesureResult",
-    "api_status": "API 키 미설정 (GitHub Secrets에 TMS_API_KEY 등록 필요)",
-    "last_fetch_at": null,
+    "api_status": "API 호출 실패: HTTP Error 403: Forbidden",
+    "last_fetch_at": "2026-12-10 10:36 KST",
     "detected_stacks": [],
     "unit_capacity_gcal_h": 150.0,
     "num_units": 2,
