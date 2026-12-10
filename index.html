@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>에스파워(S-Power) 가동 실적 및 주간 예측 대시보드</title>
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>에스파워(S-Power) 가동 실적 및 주간 예측 대시보드</h1>
+        <div class="sub">
+          설비 기준: 배출구당 150 Gcal/h × 2기 = 최대 300 Gcal/h (일 최대 7,200 Gcal) |
+          안산→당사 연계한도: 60 Gcal/h (일 1,440 Gcal) |
+          기준일: <span id="metaBaseDate">2026-12-10(목)</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="pills">
+          <span class="pill pill-actual" id="pillActual">실측 수열(4일): 3,215 Gcal</span>
+          <span class="pill pill-mode" id="pillMode">예측 기준: 최근 2주 실적 패턴</span>
+        </div>
+        <div class="actions">
+          <input type="file" id="fileInput" accept=".json,.csv" style="display:none" onchange="handleFileUpload(event)">
+          <button class="btn btn-ghost" onclick="document.getElementById('fileInput').click()">실적 CSV/JSON 불러오기</button>
+          <button class="btn" onclick="exportCSV()">검산 결과 CSV 저장</button>
+          <button class="btn btn-ghost" onclick="resetDefaults()">기본값 복원</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi k-main">
+        <div class="k-label">주간 예상 열생산량 (<span id="metaPeriod">2026.12.10(목) ~ 12.16(수)</span>)</div>
+        <div class="k-val" id="kpiTotalGcal">31,800 Gcal</div>
+        <div class="k-sub" id="kpiTotalSub">총 106.0h (2기 환산) · 일평균 4,543 Gcal</div>
+      </div>
+      <div class="kpi k-rate">
+        <div class="k-label">주간 평균 가동률 (300 Gcal/h 기준)</div>
+        <div class="k-val" id="kpiAvgRate">63.1%</div>
+        <div class="k-sub" id="kpiAvgSub">평일 평균 71.7% · 주말 평균 41.7%</div>
+      </div>
+      <div class="kpi k-range">
+        <div class="k-label">일일 예측 최고 / 최저 열량</div>
+        <div class="k-val" id="kpiRangeVal">5,400 / 2,700 Gcal</div>
+        <div class="k-sub" id="kpiRangeSub">최고 12/15(화) 75.0% · 최저 12/13(일) 37.5%</div>
+      </div>
+      <div class="kpi k-act">
+        <div class="k-label" id="kpiActTitle">최근 당사 실측 수열 (12/05~12/08, 4일)</div>
+        <div class="k-val" id="kpiActGcal">3,215 Gcal</div>
+        <div class="k-sub" id="kpiActSub">일평균 803.8 Gcal · 한도대비 55.8%</div>
+      </div>
+    </section>
+
+    <!-- Dual Charts -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>요일별 가동 예측 (최근 2주 실적 패턴 기준)</h2>
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="legend">
+              <span><i class="dot" style="background:var(--weekday)"></i>평일</span>
+              <span><i class="dot" style="background:var(--saturday)"></i>토요일</span>
+              <span><i class="dot" style="background:var(--holiday)"></i>휴일</span>
+            </div>
+            <div class="seg">
+              <button id="btnMetricGcal" class="active" onclick="setChartMetric('gcal')">열량(Gcal)</button>
+              <button id="btnMetricRate" onclick="setChartMetric('rate')">가동률(%)</button>
+            </div>
+          </div>
+        </div>
+        <svg id="barChart" viewBox="0 0 640 255" width="100%" height="255"></svg>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>최근 당사 실측 수열 실적</h2>
+          <span style="font-size:12px; color:var(--warn); font-weight:700;">안산 연계한도 1,440 Gcal/일</span>
+        </div>
+        <svg id="actualChart" viewBox="0 0 420 225" width="100%" height="225"></svg>
+        <div class="add-actual">
+          <span>실측 추가/수정:</span>
+          <input type="text" id="newActDate" placeholder="예: 12/09(수)" value="12/09(수)">
+          <input type="number" id="newActGcal" placeholder="Gcal 입력" min="0" max="1440">
+          <button class="btn btn-ghost" style="padding:4px 10px;" onclick="addActualReceipt()">반영</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Simulator -->
+    <section class="card">
+      <div class="card-head">
+        <h2>요일 유형별 실적 패턴 시뮬레이터 (조정 시 차트·KPI·검산표 실시간 반영)</h2>
+        <span id="simBadge" style="font-size:12.5px; color:var(--weekday); font-weight:700;">평일 평균 17.2h · 토요일 11.0h · 휴일 9.0h</span>
+      </div>
+      <div class="sim-controls">
+        <div class="ctrl">
+          <label><span>평일(목·금·월·화·수) 2기 환산시간</span><span class="val-tag" id="wdVal">17.2 h</span></label>
+          <input type="range" id="wdSlider" min="0" max="24" step="0.5" value="17.2" oninput="applySlider('평일', this.value)">
+          <div class="hint">슬라이더 이동 시 평일 5일 일괄 반영 (최대 24h = 7,200 Gcal/일)</div>
+        </div>
+        <div class="ctrl">
+          <label><span>토요일 2기 환산시간</span><span class="val-tag" id="satVal">11.0 h</span></label>
+          <input type="range" id="satSlider" min="0" max="24" step="0.5" value="11.0" oninput="applySlider('토요일', this.value)">
+          <div class="hint">토요일 예상 가동시간 조정 (11.0h = 3,300 Gcal, 45.8%)</div>
+        </div>
+        <div class="ctrl">
+          <label><span>휴일(일요일) 2기 환산시간</span><span class="val-tag" id="sunVal">9.0 h</span></label>
+          <input type="range" id="sunSlider" min="0" max="24" step="0.5" value="9.0" oninput="applySlider('휴일', this.value)">
+          <div class="hint">휴일 예상 가동시간 조정 (9.0h = 2,700 Gcal, 37.5%)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Forecast Table -->
+    <section class="card">
+      <div class="card-head">
+        <h2>요일별 가동률 및 열생산량 상세·자동 검산표 (300 Gcal/h 기준)</h2>
+        <div class="seg">
+          <button class="active" onclick="setTableFilter('all', this)">전체 (7일)</button>
+          <button onclick="setTableFilter('weekday', this)">평일 (5일)</button>
+          <button onclick="setTableFilter('weekend', this)">주말·휴일 (2일)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="forecastTable">
+          <thead>
+            <tr>
+              <th>일자 (요일)</th>
+              <th>구분</th>
+              <th>2기 환산시간 (h)</th>
+              <th>1기 단독 환산 (h)</th>
+              <th>예상 가동률 (%)</th>
+              <th>일일 예상 열생산량</th>
+              <th>일 최대 대비 잔여여력</th>
+            </tr>
+          </thead>
+          <tbody id="forecastTbody"></tbody>
+          <tfoot id="forecastTfoot"></tfoot>
+        </table>
+      </div>
+      <div class="foot-check">
+        <span>✓ 자동 검산 정상: 일일 열생산량 = 2기 환산시간 × 300 Gcal/h | 가동률 = 일일 열생산량 ÷ 7,200 Gcal × 100</span>
+        <span style="color:var(--muted);">※ 표 내 2기 환산시간(h) 입력칸을 직접 수정하면 그래프와 주간 합계가 즉시 재검산됩니다.</span>
+      </div>
+    </section>
+
+    <!-- 24-Hour Operating Pattern Heatmap -->
+    <section class="card">
+      <div class="card-head">
+        <h2>시간대별(00~23시) 1·2호기 가동 집중도 히트맵 (최근 2주 실적 패턴)</h2>
+        <div class="legend">
+          <span><i class="dot" style="background:#0284c7"></i>2기 풀가동 (300 Gcal/h)</span>
+          <span><i class="dot" style="background:#3b82f6; opacity:0.75"></i>1기 가동 (150 Gcal/h)</span>
+          <span><i class="dot" style="background:#0f172a; border:1px solid #475569"></i>정지 (0)</span>
+        </div>
+      </div>
+      <div class="heatmap-wrap">
+        <div class="heatmap" id="heatmapGrid"></div>
+      </div>
+    </section>
+
+    <!-- Data Provenance Audit -->
+    <section class="card" style="margin-bottom:0;">
+      <div class="card-head">
+        <h2>취합 데이터 출처 및 진위 검증 기준</h2>
+        <span style="font-size:12px; color:var(--muted);">실측 수열량과 발전소 총생산 예측 기준 분리 관리</span>
+      </div>
+      <div class="audit-grid">
+        <div class="audit-item">
+          <div class="a-title"><span>당사 일일 수열 실적 (12/05~08)</span><span class="tag-ok">실측 사실</span></div>
+          <div style="color:var(--muted);">출처: 운영팀 일일수열현황 메일. 안산 연계배관 한도(1,440 Gcal/일) 내 계량 확정치(4일 합계 3,215 Gcal).</div>
+        </div>
+        <div class="audit-item">
+          <div class="a-title"><span>전년 동월 기준 ('25.12월)</span><span class="tag-ok">실측 사실</span></div>
+          <div style="color:var(--muted);">출처: 열공급 확인서(서명본). 월 수열량 14,223.0 Gcal(일평균 458.8 Gcal), 동절기 평균 가동률 58.0%.</div>
+        </div>
+        <div class="audit-item">
+          <div class="a-title"><span>주간 예측 산출 방식</span><span class="tag-info">최근 2주 실적 패턴</span></div>
+          <div style="color:var(--muted);">GitHub 저장소의 <code>data/tms_recent_14d.csv</code>를 갱신하면 GitHub Actions가 자동 검산 후 홈페이지를 최신화함.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      휴세스(HUCES) 운영팀 · 에스파워(S-Power) 가동 실적 및 주간 예측 대시보드 (GitHub Pages 배포용)
+    </footer>
+  </div>
+
+  <script src="./assets/app.js"></script>
+</body>
+</html>

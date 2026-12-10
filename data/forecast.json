@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "generated_at": "2026-12-10 00:21",
+    "base_date": "2026-12-10(목)",
+    "period": "2026.12.10(목) ~ 12.16(수)",
+    "unit_capacity_gcal_h": 150.0,
+    "num_units": 2,
+    "max_hourly_gcal": 300.0,
+    "max_daily_gcal": 7200.0,
+    "weekly_max_gcal": 50400.0,
+    "intertie_limit_daily": 1440.0,
+    "forecast_mode": "최근 2주 패턴 기준 (실측 CSV 미연동)",
+    "audit_status": "검산 정상"
+  },
+  "summary": {
+    "total_hours": 106.0,
+    "total_gcal": 31800,
+    "avg_daily_gcal": 4543,
+    "avg_rate_pct": 63.1,
+    "weekday_avg_rate_pct": 71.7,
+    "weekend_avg_rate_pct": 41.7,
+    "max_day": {
+      "date": "12/15(화)",
+      "gcal": 5400,
+      "rate_pct": 75.0
+    },
+    "min_day": {
+      "date": "12/13(일)",
+      "gcal": 2700,
+      "rate_pct": 37.5
+    },
+    "actual_count": 4,
+    "actual_total_gcal": 3215,
+    "actual_avg_gcal": 803.8,
+    "actual_avg_limit_pct": 55.8
+  },
+  "actual_receipts": [
+    {
+      "date": "12/05(토)",
+      "day_type": "토요일",
+      "gcal": 297,
+      "limit_pct": 20.6,
+      "verified": true,
+      "source": "운영팀 일일수열현황(12/05)"
+    },
+    {
+      "date": "12/06(일)",
+      "day_type": "휴일",
+      "gcal": 720,
+      "limit_pct": 50.0,
+      "verified": true,
+      "source": "운영팀 일일수열현황(12/06)"
+    },
+    {
+      "date": "12/07(월)",
+      "day_type": "평일",
+      "gcal": 1241,
+      "limit_pct": 86.2,
+      "verified": true,
+      "source": "운영팀 일일수열현황(12/07)"
+    },
+    {
+      "date": "12/08(화)",
+      "day_type": "평일",
+      "gcal": 957,
+      "limit_pct": 66.5,
+      "verified": true,
+      "source": "운영팀 일일수열현황(12/08)"
+    }
+  ],
+  "forecast": [
+    {
+      "date": "12/10(목)",
+      "day_type": "평일",
+      "hours": 17.0,
+      "single_unit_hours": 34.0,
+      "rate_pct": 70.8,
+      "gcal": 5100,
+      "spare_gcal": 2100
+    },
+    {
+      "date": "12/11(금)",
+      "day_type": "평일",
+      "hours": 17.0,
+      "single_unit_hours": 34.0,
+      "rate_pct": 70.8,
+      "gcal": 5100,
+      "spare_gcal": 2100
+    },
+    {
+      "date": "12/12(토)",
+      "day_type": "토요일",
+      "hours": 11.0,
+      "single_unit_hours": 22.0,
+      "rate_pct": 45.8,
+      "gcal": 3300,
+      "spare_gcal": 3900
+    },
+    {
+      "date": "12/13(일)",
+      "day_type": "휴일",
+      "hours": 9.0,
+      "single_unit_hours": 18.0,
+      "rate_pct": 37.5,
+      "gcal": 2700,
+      "spare_gcal": 4500
+    },
+    {
+      "date": "12/14(월)",
+      "day_type": "평일",
+      "hours": 17.0,
+      "single_unit_hours": 34.0,
+      "rate_pct": 70.8,
+      "gcal": 5100,
+      "spare_gcal": 2100
+    },
+    {
+      "date": "12/15(화)",
+      "day_type": "평일",
+      "hours": 18.0,
+      "single_unit_hours": 36.0,
+      "rate_pct": 75.0,
+      "gcal": 5400,
+      "spare_gcal": 1800
+    },
+    {
+      "date": "12/16(수)",
+      "day_type": "평일",
+      "hours": 17.0,
+      "single_unit_hours": 34.0,
+      "rate_pct": 70.8,
+      "gcal": 5100,
+      "spare_gcal": 2100
+    }
+  ],
+  "heatmap": [
+    {
+      "label": "평일(기준)",
+      "pattern": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "label": "토요일",
+      "pattern": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "label": "휴일(일)",
+      "pattern": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
