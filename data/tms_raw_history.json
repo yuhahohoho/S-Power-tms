@@ -3,8 +3,8 @@
     "api_endpoint": "https://apis.data.go.kr/B552584/cleansys/rltmMesureResult",
     "area_nm": "경기",
     "fact_manage_nm": "에스파워",
-    "last_fetch_at": "2026-12-21 00:31 KST",
-    "last_status": "API 호출 실패: <urlopen error timed out>",
+    "last_fetch_at": "2026-12-21 01:03 KST",
+    "last_status": "API 호출 실패: HTTP Error 403: Forbidden",
     "detected_stacks": []
   },
   "records": []
